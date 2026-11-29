@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Où vit le projet
 
-La copie de référence est **dans Home Assistant** : `/config/lego` (depuis le PC : `\\HAOS-ZOTAC\config\lego`, partage Samba dont Windows mémorise les identifiants — ne jamais saisir le mot de passe soi-même). La copie du PC (`Documents\Z_Claude Code_Projets\Lego - Brickset`) est obsolète depuis le 14/11/2026 : l'objectif est que tout fonctionne sans le PC. Instance HA : https://msyodaforce.freeboxos.fr:8124/ (dashboard : `/dashboard-lego/collection`).
+La copie de référence est **dans Home Assistant** : `/config/lego` (depuis le PC : `\\HAOS-ZOTAC\config\lego`, partage Samba dont Windows mémorise les identifiants — ne jamais saisir le mot de passe soi-même). L'objectif est que tout fonctionne sans le PC. Instance HA : https://msyodaforce.freeboxos.fr:8124/ (dashboard : `/dashboard-lego/collection`).
+
+**Dépôt GitHub** : https://github.com/Msyodaforce/Lego (privé, « code seulement » : Excel, `collection.json`, exports, caches, journaux et sauvegardes exclus par `.gitignore`). Le dépôt Git qu'on pousse est la copie du PC `Documents\Z_Claude Code_Projets\Lego` (via GitHub Desktop). Toujours modifier dans HA, puis recopier HA → PC (robocopy sans `.git`) et committer depuis le PC. Le `.git` présent dans `/config/lego` est un ancien reste : ne pas y committer, sinon les historiques divergent. Fichiers propres au PC (pas dans HA) : `.claude/`, `.gitattributes`, `ha/test.html`, `skills-lock.json`.
 
 ## Vue d'ensemble
 

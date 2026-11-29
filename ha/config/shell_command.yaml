@@ -1,0 +1,10 @@
+# Extrait de /config/configuration.yaml (section shell_command:) — copie de référence
+shell_command:
+  lego_maj_rapide: 'cd /config/lego && (nohup python3 -X utf8 outils/maj_collection.py rapide > outils/derniere_maj.log 2>&1 &) ; sleep 2 ; for i in $(seq 45) ; do [ -f outils/maj_en_cours.lock ] || break ; sleep 1 ; done ; tail -n 8 outils/derniere_maj.log'
+  lego_maj_complete: 'cd /config/lego && (nohup python3 -X utf8 outils/maj_collection.py complet > outils/derniere_maj.log 2>&1 &) ; sleep 3 ; tail -n 4 outils/derniere_maj.log'
+  lego_ajouter: 'python3 -X utf8 /config/lego/outils/maj_collection.py ajouter "{{ reference }}" "{{ etat | default(''Occasion'') }}"'
+  lego_retirer: 'python3 -X utf8 /config/lego/outils/maj_collection.py retirer "{{ reference }}" "{{ etat if etat in [''Neuf'', ''Occasion''] else '''' }}"'
+  lego_changer_etat: 'python3 -X utf8 /config/lego/outils/maj_collection.py etat "{{ reference }}" "{{ ligne | int(0) }}" "{{ ''Neuf'' if etat == ''Neuf'' else ''Occasion'' }}"'
+  lego_ajouter_figs: 'python3 -X utf8 /config/lego/outils/maj_collection.py ajouter_figs "{{ ''Neuf'' if etat == ''Neuf'' else ''Occasion'' }}" "{{ codes | lower | regex_replace(''[^a-z0-9 ]'', '''') }}"'
+  lego_export_bricklink: 'python3 -X utf8 /config/lego/outils/maj_collection.py export_bricklink'
+  lego_synchro_brickset: 'cd /config/lego && (nohup python3 -X utf8 outils/maj_collection.py sync_brickset > outils/derniere_synchro_brickset.log 2>&1 &) ; sleep 3 ; tail -n 3 outils/derniere_synchro_brickset.log'

@@ -1,0 +1,13 @@
+# Extrait de /config/automations.yaml (automatisations LEGO) — copie de référence
+- id: '1795963610613'
+  alias: LEGO – Synchro Brickset nocturne
+  description: 'Relance chaque nuit la synchro de la collection LEGO vers « My Sets
+    » de Brickset. Elle reprend là où la limite quotidienne de l''API l''a arrêtée,
+    puis n''envoie plus que les changements. Bilan : /config/lego/outils/derniere_synchro_brickset.log'
+  triggers:
+  - trigger: time
+    at: 03:30:00
+  conditions: []
+  actions:
+  - action: script.lego_synchro_brickset
+  mode: single

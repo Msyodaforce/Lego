@@ -1,0 +1,218 @@
+# Extrait de /config/scripts.yaml (scripts lego_*) — copie de référence
+lego_mise_a_jour_rapide:
+  alias: LEGO – Mise à jour rapide
+  description: Ajoute les nouveaux sets saisis dans /config/lego/Inventaire_Lego.xlsx
+    (infos Brickset) et met à jour le tableau de bord LEGO.
+  icon: mdi:toy-brick-plus
+  mode: single
+  sequence:
+  - action: shell_command.lego_maj_rapide
+    response_variable: resultat
+  - action: persistent_notification.create
+    data:
+      notification_id: lego_maj
+      title: Collection LEGO – mise à jour rapide
+      message: '{% set txt = resultat.stdout | default('''') %}{% if ''Terminé'' in
+        txt %}{{ txt.split(''Terminé'')[-1] | replace(''='', '''') | trim }}{% else
+        %}La mise à jour continue en arrière-plan (beaucoup de nouveaux sets ?). Le
+        tableau de bord sera à jour à la fin.
+
+
+        {{ txt[-400:] }}{% endif %}'
+lego_mise_a_jour_complete:
+  alias: LEGO – Mise à jour complète des cotes
+  description: Relit toutes les fiches Brickset (≈ 15 min, en arrière-plan) pour rafraîchir
+    prix et cotes de la collection LEGO.
+  icon: mdi:cash-sync
+  mode: single
+  sequence:
+  - action: shell_command.lego_maj_complete
+    response_variable: resultat
+  - action: persistent_notification.create
+    data:
+      notification_id: lego_maj
+      title: Collection LEGO – mise à jour complète
+      message: 'Mise à jour lancée en arrière-plan (environ 15 minutes). Le tableau
+        de bord LEGO affichera la nouvelle date de mise à jour une fois terminée.
+
+
+        Journal : /config/lego/outils/derniere_maj.log'
+lego_ajouter_set:
+  alias: LEGO – Ajouter un set
+  description: Ajoute un set (numéro + état) à /config/lego/Inventaire_Lego.xlsx avec
+    les infos Brickset et met à jour le tableau de bord. Renvoie {ok, message}.
+  icon: mdi:toy-brick-plus
+  mode: queued
+  fields:
+    reference:
+      name: Numéro du set
+      description: 'Exemple : 21345'
+      required: true
+      example: '21345'
+      selector:
+        text: {}
+    etat:
+      name: État
+      description: 'Neuf (scellé) ou Occasion : détermine la cote retenue pour la
+        valeur.'
+      default: Occasion
+      selector:
+        select:
+          options:
+          - Occasion
+          - Neuf
+  sequence:
+  - action: shell_command.lego_ajouter
+    data:
+      reference: '{{ reference | string | trim }}'
+      etat: '{{ etat | default(''Occasion'') }}'
+    response_variable: sortie
+  - variables:
+      reponse: '{% if ''RESULTAT='' in sortie.stdout %}{{ sortie.stdout.split(''RESULTAT='')[-1]
+        | from_json }}{% else %}{{ {''ok'': false, ''message'': ''Erreur inattendue
+        : '' ~ (sortie.stderr | default(''''))[-300:]} }}{% endif %}'
+  - stop: Terminé
+    response_variable: reponse
+lego_retirer_set:
+  alias: LEGO – Retirer un set
+  description: 'Retire un exemplaire d''un set (numéro, et état facultatif : Neuf
+    ou Occasion) de /config/lego/Inventaire_Lego.xlsx et met à jour le tableau de
+    bord. Renvoie {ok, message}.'
+  icon: mdi:toy-brick-remove
+  mode: queued
+  fields:
+    reference:
+      name: Numéro du set
+      description: 'Exemple : 21345'
+      required: true
+      example: '21345'
+      selector:
+        text: {}
+    etat:
+      name: État
+      description: 'Facultatif : retire un exemplaire dans cet état (sinon le dernier
+        de la liste).'
+      required: false
+      selector:
+        select:
+          options:
+          - Occasion
+          - Neuf
+  sequence:
+  - action: shell_command.lego_retirer
+    data:
+      reference: '{{ reference | string | trim }}'
+      etat: '{{ etat | default('''') }}'
+    response_variable: sortie
+  - variables:
+      reponse: '{% if ''RESULTAT='' in sortie.stdout %}{{ sortie.stdout.split(''RESULTAT='')[-1]
+        | from_json }}{% else %}{{ {''ok'': false, ''message'': ''Erreur inattendue
+        : '' ~ (sortie.stderr | default(''''))[-300:]} }}{% endif %}'
+  - stop: Terminé
+    response_variable: reponse
+lego_changer_etat:
+  alias: LEGO – Changer l'état d'un exemplaire
+  description: Passe un exemplaire d'un set (ligne de /config/lego/Inventaire_Lego.xlsx)
+    en Neuf ou Occasion et met à jour le tableau de bord. Renvoie {ok, message}.
+  icon: mdi:swap-horizontal
+  mode: queued
+  fields:
+    reference:
+      name: Numéro du set
+      description: 'Exemple : 21345'
+      required: true
+      example: '21345'
+      selector:
+        text: {}
+    ligne:
+      name: Ligne Excel
+      description: Ligne de l'exemplaire dans Inventaire_Lego.xlsx (fournie par le
+        tableau de bord).
+      required: true
+      selector:
+        number:
+          min: 2
+          max: 100000
+          mode: box
+    etat:
+      name: Nouvel état
+      required: true
+      default: Neuf
+      selector:
+        select:
+          options:
+          - Occasion
+          - Neuf
+  sequence:
+  - action: shell_command.lego_changer_etat
+    data:
+      reference: '{{ reference | string | trim }}'
+      ligne: '{{ ligne | int(0) }}'
+      etat: '{{ etat }}'
+    response_variable: sortie
+  - variables:
+      reponse: '{% if ''RESULTAT='' in sortie.stdout %}{{ sortie.stdout.split(''RESULTAT='')[-1]
+        | from_json }}{% else %}{{ {''ok'': false, ''message'': ''Erreur inattendue
+        : '' ~ (sortie.stderr | default(''''))[-300:]} }}{% endif %}'
+  - stop: Terminé
+    response_variable: reponse
+lego_ajouter_minifigs:
+  alias: LEGO – Ajouter plusieurs minifigs
+  description: Ajoute plusieurs minifigs seules (codes BrickLink séparés par des espaces,
+    ex. une série) à l'onglet « Minifigs seules » de /config/lego/Inventaire_Lego.xlsx
+    et met à jour le tableau de bord. Renvoie {ok, message}.
+  icon: mdi:account-multiple-plus
+  mode: queued
+  fields:
+    codes:
+      name: Codes des minifigs
+      description: Codes BrickLink séparés par des espaces, ex. col424 col425
+      required: true
+      example: col424 col425
+      selector:
+        text: {}
+    etat:
+      name: État
+      default: Occasion
+      selector:
+        select:
+          options:
+          - Occasion
+          - Neuf
+  sequence:
+  - action: shell_command.lego_ajouter_figs
+    data:
+      codes: '{{ codes | string }}'
+      etat: '{{ etat | default(''Occasion'') }}'
+    response_variable: sortie
+  - variables:
+      reponse: '{% if ''RESULTAT='' in sortie.stdout %}{{ sortie.stdout.split(''RESULTAT='')[-1]
+        | from_json }}{% else %}{{ {''ok'': false, ''message'': ''Erreur inattendue
+        : '' ~ (sortie.stderr | default(''''))[-300:]} }}{% endif %}'
+  - stop: Terminé
+    response_variable: reponse
+lego_export_bricklink:
+  alias: LEGO – Export BrickLink
+  description: Génère les fichiers XML d'import BrickLink « My Collection » (sets et
+    minifigs seules) dans /config/lego/exports et /config/www/lego/bricklink. Renvoie
+    {ok, message, fichiers}.
+  icon: mdi:file-export
+  mode: single
+  sequence:
+  - action: shell_command.lego_export_bricklink
+    response_variable: sortie
+  - variables:
+      reponse: '{% if ''RESULTAT='' in sortie.stdout %}{{ sortie.stdout.split(''RESULTAT='')[-1]
+        | from_json }}{% else %}{{ {''ok'': false, ''message'': ''Erreur inattendue
+        : '' ~ (sortie.stderr | default(''''))[-300:]} }}{% endif %}'
+  - stop: Terminé
+    response_variable: reponse
+lego_synchro_brickset:
+  alias: LEGO – Synchro Brickset
+  description: Envoie la collection LEGO (sets et minifigs seules) dans « My Sets » de
+    Brickset via son API, en arrière-plan. Avancement dans le tableau de bord LEGO.
+    Identifiants dans secrets.yaml (brickset_api_key, brickset_username, brickset_password).
+  icon: mdi:cloud-sync
+  mode: single
+  sequence:
+  - action: shell_command.lego_synchro_brickset

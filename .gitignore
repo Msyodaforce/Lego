@@ -1,0 +1,13 @@
+# Données personnelles de la collection (dépôt « code seulement »)
+Inventaire_Lego*.xlsx
+~$*.xlsx
+ha/collection.json
+exports/
+
+# Caches, journaux, sauvegardes, verrou
+outils/cache_*.json
+outils/*.log
+outils/maj_en_cours.lock
+outils/sauvegardes/
+__pycache__/
+*.pyc

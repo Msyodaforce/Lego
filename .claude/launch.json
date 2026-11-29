@@ -1,0 +1,33 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lego-card-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "ha"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "lego-card-test-ha",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/Vincent/AppData/Local/Temp/claude/e8014fe5177d70fa/42dc50f2-c423-4134-bcc8-a948d1f26043/scratchpad/site"
+      ],
+      "port": 8766
+    }
+  ]
+}

@@ -1374,6 +1374,13 @@ def sync_brickset():
     absents, seulement_bs = [], []
     try:
         progres('Connexion à Brickset', 1)
+        try:                                     # appel non décompté, encore permis quota épuisé
+            u = (api_bs('getKeyUsageStats', apiKey=cle).get('apiKeyUsage') or [{}])[0]
+        except RuntimeError:
+            u = {}
+        if (u.get('dateStamp', '')[:10] == datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+                and u.get('count', 0) >= u.get('dailyLimit', 100)):
+            raise LimiteBrickset(f"QUOTA_EPUISE {u.get('count')}/{u.get('dailyLimit')}")
         cache = json.loads(CACHE_BS_API.read_text(encoding='utf-8')) if CACHE_BS_API.exists() else {}
         jeton = cache.get('hash') if cache.get('user') == user else None
         if jeton:
@@ -1461,7 +1468,10 @@ def sync_brickset():
     if seulement_bs:
         morceaux.append(f"{len(seulement_bs)} set(s) présent(s) seulement sur Brickset (non retirés) : "
                         f"{', '.join(seulement_bs[:10])}{'…' if len(seulement_bs) > 10 else ''}")
-    if limite:
+    if limite and limite.startswith('QUOTA_EPUISE'):
+        msg = (f"Quota Brickset du jour déjà épuisé ({limite.split()[1]} appels) : rien n'a été envoyé. "
+               "Il repart à zéro à minuit UTC (1 h du matin l'hiver) ; la synchro nocturne de 03:30 reprendra seule.")
+    elif limite:
         msg = 'Synchro Brickset interrompue (limite quotidienne de l\'API atteinte) : ' + ' · '.join(morceaux) + '. Relancez demain pour finir.'
     else:
         msg = 'Synchro Brickset terminée : ' + ' · '.join(morceaux)
